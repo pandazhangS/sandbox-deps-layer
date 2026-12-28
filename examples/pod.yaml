@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sandbox-deps-demo
+  labels:
+    app.kubernetes.io/name: sandbox-deps-demo
+spec:
+  restartPolicy: Never
+  containers:
+    - name: demo
+      image: node:24-bookworm
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: SANDBOX_DEPS_LAYER
+          value: /opt/sandbox-deps
+        - name: SANDBOX_DEPS_VERSION
+          value: default
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          set -eu
+          . /opt/sandbox-deps/bin/deps-env.sh
+          echo "version=$SANDBOX_DEPS_VERSION allowlist=$SANDBOX_DEPS_ALLOWLIST"
+          python3 -c "import opensandbox, importlib.metadata as m; print('python sdk', m.version('opensandbox'))"
+          node -e "const p=require('/node_modules/@alibaba-group/opensandbox/package.json'); console.log('node sdk', p.version)"
+          test ! -w /opt/sandbox-deps && echo "layer is read-only"
+      volumeMounts:
+        - name: sandbox-deps
+          mountPath: /opt/sandbox-deps
+          readOnly: true
+          mountPropagation: HostToContainer
+  volumes:
+    - name: sandbox-deps
+      hostPath:
+        path: /var/lib/sandbox-deps/mounts/current
+        type: Directory

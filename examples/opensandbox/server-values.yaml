@@ -1,0 +1,58 @@
+# Helm values overlay for the OpenSandbox umbrella chart (1.3.1), showing the
+# minimal server settings needed for pod/template mode with the dependency layer.
+opensandbox-server:
+  server:
+    env:
+      - name: OPENSANDBOX_INSECURE_SERVER
+        value: "YES"
+  configToml: |
+    [server]
+    host = "0.0.0.0"
+    port = 80
+    api_key = ""
+    max_sandbox_timeout_seconds = 3600
+
+    [log]
+    level = "INFO"
+
+    [runtime]
+    type = "kubernetes"
+    execd_image = "opensandbox/execd:release-1.3.1"
+
+    [storage]
+    allowed_host_paths = ["/var/lib/sandbox-deps"]
+
+    [kubernetes]
+    kubeconfig_path = ""
+    namespace = "opensandbox"
+    workload_provider = "batchsandbox"
+    batchsandbox_template_file = "/etc/opensandbox/sandbox-template.yaml"
+    sandbox_create_timeout_seconds = 90
+
+    [egress]
+    image = "opensandbox/egress:release-1.3.1"
+    mode = "dns+nft"
+
+    [store]
+    type = "sqlite"
+    path = "/tmp/opensandbox/opensandbox.db"
+  extraFiles:
+    sandbox-template.yaml: |
+      spec:
+        template:
+          spec:
+            tolerations:
+              - operator: Exists
+            volumes:
+              - name: sandbox-deps
+                hostPath:
+                  path: /var/lib/sandbox-deps/mounts/current
+                  type: Directory
+            containers:
+              - name: sandbox
+                image: python:3.11-slim
+                volumeMounts:
+                  - name: sandbox-deps
+                    mountPath: /opt/sandbox-deps
+                    readOnly: true
+                    mountPropagation: HostToContainer

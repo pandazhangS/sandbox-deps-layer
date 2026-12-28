@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: sandbox-deps-layer
+  namespace: sandbox-deps-layer
+  labels:
+    app.kubernetes.io/name: sandbox-deps-layer
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sandbox-deps-layer
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sandbox-deps-layer
+    spec:
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: daemon
+          image: ubuntu:24.04
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          env:
+            - name: HOST_DIR
+              value: /host-deps
+            - name: IMAGE_NAME
+              value: layer.img
+            - name: MOUNT_REL
+              value: mounts/current
+            - name: STATUS_DIR
+              value: status
+            - name: MOUNT_OPTIONS
+              value: ro,nosuid,nodev,noatime
+            - name: CHECK_INTERVAL
+              value: "10"
+            - name: ALLOWLIST_FILE
+              value: /etc/sandbox-deps/ALLOWLIST
+          command: ["/bin/bash", "/usr/local/bin/mount-layer.sh"]
+          volumeMounts:
+            - name: host-deps
+              mountPath: /host-deps
+              mountPropagation: Bidirectional
+            - name: daemon-script
+              mountPath: /usr/local/bin/mount-layer.sh
+              subPath: mount-layer.sh
+              readOnly: true
+            - name: daemon-allowlist
+              mountPath: /etc/sandbox-deps
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["/bin/bash", "-c", "test -f /host-deps/status/ready && test -f /host-deps/mounts/current/.layer-ready"]
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+      volumes:
+        - name: host-deps
+          hostPath:
+            path: /var/lib/sandbox-deps
+            type: DirectoryOrCreate
+        - name: daemon-script
+          configMap:
+            name: sandbox-deps-layer-script
+            defaultMode: 0755
+        - name: daemon-allowlist
+          configMap:
+            name: sandbox-deps-layer-allowlist

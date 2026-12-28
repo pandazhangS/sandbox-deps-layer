@@ -1,0 +1,22 @@
+apiVersion: sandbox.opensandbox.io/v1alpha1
+kind: BatchSandbox
+metadata:
+  name: sandbox-deps-pooled-task
+  namespace: opensandbox
+spec:
+  replicas: 1
+  poolRef: sandbox-deps-pool
+  expireTime: "2026-12-28T12:30:00Z"
+  taskTemplate:
+    spec:
+      process:
+        command: ["/bin/sh", "-c"]
+        args:
+          - >-
+            exec /opt/opensandbox/bootstrap.sh /bin/sh -c
+            ". /opt/sandbox-deps/bin/deps-env.sh && node -e 'const p=require(\"/node_modules/@alibaba-group/opensandbox/package.json\"); console.log(\"pooled-node-sdk\", p.version)' && mkdir -p /tmp/app && cp /opt/sandbox-deps/npm/locks/$SANDBOX_DEPS_VERSION/package*.json /tmp/app && cd /tmp/app && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1 && python3 -c \"import json; print('pooled-npm-ci', json.load(open('node_modules/@alibaba-group/opensandbox/package.json'))['version'])\" && sleep 120"
+        env:
+          - name: SANDBOX_DEPS_VERSION
+            value: "1.1.1"
+          - name: OPENSANDBOX_ID
+            value: sandbox-deps-pooled-task

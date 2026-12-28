@@ -1,0 +1,23 @@
+# BatchSandbox CR template for OpenSandbox server (workload_provider = "batchsandbox").
+# Point [kubernetes].batchsandbox_template_file at this file.
+# The server merges template volumes/mounts into the generated Pod. Template
+# container env is not preserved, so pass SANDBOX_DEPS_VERSION (and optionally
+# SANDBOX_DEPS_LAYER / EXECD_BOOTSTRAP_PRE_SCRIPT) in the create request env.
+spec:
+  template:
+    spec:
+      tolerations:
+        - operator: Exists
+      volumes:
+        - name: sandbox-deps
+          hostPath:
+            path: /var/lib/sandbox-deps/mounts/current
+            type: Directory
+      containers:
+        - name: sandbox
+          image: python:3.11-slim
+          volumeMounts:
+            - name: sandbox-deps
+              mountPath: /opt/sandbox-deps
+              readOnly: true
+              mountPropagation: HostToContainer

@@ -1,0 +1,16 @@
+apiVersion: v1
+data:
+  ALLOWLIST: |
+    # Dependency allowlist for sandbox-deps-layer.
+    # Format: <ecosystem> <package> <version>...
+    # Only the package/version pairs listed here are baked into the layer, and a
+    # node refuses to serve a layer whose embedded allowlist differs from this file.
+    pip opensandbox 1.1.1 1.3.1
+    pip opensandbox-code-interpreter 1.1.1 1.3.1
+    npm @alibaba-group/opensandbox 1.1.1 1.3.1
+    npm @alibaba-group/opensandbox-code-interpreter 1.1.1 1.3.1
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: sandbox-deps-layer-allowlist
+  namespace: sandbox-deps-layer
