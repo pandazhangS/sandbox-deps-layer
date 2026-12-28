@@ -1,5 +1,7 @@
 # sandbox-deps-layer
 
+English | [简体中文](README.zh-CN.md)
+
 Node-local, read-only dependency layer for Kubernetes sandboxes, exposed through a
 Privileged DaemonSet and a fixed-size ext4 image consumed via `hostPath`.
 
@@ -153,10 +155,11 @@ scripts/render-manifests.sh     render ConfigMaps from script/allowlist
 manifests/                      Namespace, DaemonSet, rendered ConfigMaps
 examples/                       Pod, Deployment, and OpenSandbox manifests
 docs/                           design, community survey, verification report, limitations, roadmap
+docs/zh-CN/                     Chinese translations of the documents above
 ```
 
 See `docs/design.md`, `docs/community-survey.md`, `docs/verification-report.md`,
-`docs/limitations.md`, and `docs/roadmap.md`.
+`docs/limitations.md`, and `docs/roadmap.md` (Chinese: `docs/zh-CN/`).
 
 ## License
 

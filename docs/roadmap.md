@@ -1,5 +1,7 @@
 # Roadmap: future improvements
 
+English | [简体中文](zh-CN/roadmap.md)
+
 The current design keeps layer distribution manual and node-local. The items below are
 recorded future directions; none of them are implemented in this repository yet.
 

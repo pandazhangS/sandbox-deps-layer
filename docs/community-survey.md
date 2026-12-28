@@ -1,5 +1,7 @@
 # Community survey
 
+English | [简体中文](zh-CN/community-survey.md)
+
 Comparable approaches and what this project takes from them.
 
 | Approach | What it does | What we reused / rejected |

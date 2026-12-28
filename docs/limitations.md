@@ -1,5 +1,7 @@
 # Limitations
 
+English | [简体中文](zh-CN/limitations.md)
+
 - **Kubernetes does not enforce the bound natively.** The size limit is enforced by the
   fixed-size ext4 filesystem, not by a Kubernetes field: `hostPath.sizeLimit` does not
   exist and `emptyDir.sizeLimit` is not honored on ext4. Writes to the layer are rejected

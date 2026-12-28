@@ -1,5 +1,7 @@
 # Verification report
 
+English | [简体中文](zh-CN/verification-report.md)
+
 Environment: ubuntu control-plane node `extvdiadmin-vmware-virtual-platform`
 (10.254.254.105, Ubuntu 24.04) and worker `k3s-103` (10.254.254.103, CentOS Stream
 9), both k3s v1.30.5+k3s1, containerd. OpenSandbox chart 1.3.1 (controller + server),

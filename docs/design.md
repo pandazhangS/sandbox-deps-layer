@@ -1,5 +1,7 @@
 # Design
 
+English | [简体中文](zh-CN/design.md)
+
 ## Problem
 
 Kubernetes `hostPath` volumes do not support `sizeLimit` (the field is rejected by
