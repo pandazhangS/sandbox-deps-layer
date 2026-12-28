@@ -152,11 +152,11 @@ scripts/deps-env.sh             in-container env setup
 scripts/render-manifests.sh     render ConfigMaps from script/allowlist
 manifests/                      Namespace, DaemonSet, rendered ConfigMaps
 examples/                       Pod, Deployment, and OpenSandbox manifests
-docs/                           design, community survey, verification report, limitations
+docs/                           design, community survey, verification report, limitations, roadmap
 ```
 
-See `docs/design.md`, `docs/community-survey.md`, `docs/verification-report.md`, and
-`docs/limitations.md`.
+See `docs/design.md`, `docs/community-survey.md`, `docs/verification-report.md`,
+`docs/limitations.md`, and `docs/roadmap.md`.
 
 ## License
 
